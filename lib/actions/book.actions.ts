@@ -6,6 +6,24 @@ import { generateSlug, serializeData } from "@/lib/utils";
 import Book from "@/database/models/book.model";
 import BookSegment from "@/database/models/book-segment.model";
 
+export const getAllBooks = async () => {
+    try {
+        await connectToDatabase();
+
+        const books = await Book.find().sort({ createdAt: -1 }).lean();
+
+        return {
+            success: true,
+            data: serializeData(books)
+        }
+    } catch (e) {
+        console.error('Error connecting to database', e);
+        return {
+            success: false, error: e
+        }
+    }
+}
+
 export const checkBookExists = async (title: string) => {
   try {
     await connectToDatabase();
@@ -26,8 +44,10 @@ export const checkBookExists = async (title: string) => {
     }
   } catch (e) {
     console.error('Error checking book exists', e);
+    // FIX: Error object seedha client ko nahi bheja ja sakta (Next.js Server Actions
+    // sirf plain data serialize kar sakte hain). Isliye message string mein convert kiya.
     return {
-      exists: false, error: e,
+      exists: false, error: e instanceof Error ? e.message : "Unknown error",
     };
   }
 };
@@ -59,21 +79,24 @@ export const createBook = async (data: CreateBook) => {
     } catch (e) {
         console.error("Error creating a book:", e);
 
+        // FIX: Error object ki jagah string message return kiya
         return { 
             success: false, 
-            error: e ,
+            error: e instanceof Error ? e.message : "Unknown error",
         }
     }
 }
 
-export const saveBookSegments = async (bookId: string, clerkID: string, segments: TextSegment[]) => {
+export const saveBookSegments = async (bookId: string, clerkId: string, segments: TextSegment[]) => {
     try {
         await connectToDatabase();
 
         console.log('Saving book segments...');
 
+        // FIX: property key "clerkID" (capital ID) ki jagah ab "clerkId" hai —
+        // Mongoose schema exactly "clerkId" expect karta hai, case-sensitive match zaroori hai.
         const segmentsToInsert = segments.map(({ text, segmentIndex, pageNumber, wordCount }) => ({
-            clerkID, bookId, content: text, segmentIndex, pageNumber, wordCount
+            clerkId, bookId, content: text, segmentIndex, pageNumber, wordCount
         }));
 
         await BookSegment.insertMany(segmentsToInsert);
@@ -92,9 +115,11 @@ export const saveBookSegments = async (bookId: string, clerkID: string, segments
         await BookSegment.deleteMany({ bookId });
         await Book.findByIdAndDelete(bookId);
         console.log('Deleted book segments and book due to failure to save segments.');
+
+        // FIX: Error object ki jagah string message return kiya
         return {
             success: false,
-            error: e,
+            error: e instanceof Error ? e.message : "Unknown error",
         }
     }
 }

@@ -114,7 +114,7 @@ const UploadForm = () => {
             if (book.alreadyExists) {
                 toast.info("Book with same title already exists.");
                 form.reset()
-                router.push(`/books/${existsCheck.book.slug}`)
+                router.push(`/books/${book.data.slug}`)
                 return;
             }
 
@@ -148,7 +148,7 @@ const UploadForm = () => {
                         {/* 1. PDF File Upload */}
                         <FileUploader
                             control={form.control as any}
-                            name="bookFile"
+                            name="pdfFile"
                             label="Book PDF File"
                             acceptTypes={ACCEPTED_PDF_TYPES}
                             icon={Upload}
