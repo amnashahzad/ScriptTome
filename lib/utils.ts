@@ -122,8 +122,9 @@ export async function parsePDFFile(file: File) {
     }
 
     await firstPage.render({
+      canvas,
       canvasContext: context,
-      viewport: viewport,
+      viewport,
     }).promise;
 
     // Convert canvas to data URL
@@ -145,8 +146,14 @@ export async function parsePDFFile(file: File) {
     // Split text into segments for search
     const segments = splitIntoSegments(fullText);
 
-    // Clean up PDF document resources
-    await pdfDocument.destroy();
+    // FIX: kuch pdfjs-dist versions/builds (khaaskar Turbopack ke sath) mein
+    // cleanup() runtime pe fail ho sakta hai, isliye try/catch se safely wrap kiya —
+    // sirf cleanup hai, isliye fail hone par bhi upload flow ko block nahi karna chahiye.
+    try {
+      await pdfDocument.cleanup();
+    } catch (cleanupError) {
+      console.warn('Could not cleanup PDF document (non-critical):', cleanupError);
+    }
 
     return {
       content: segments,
