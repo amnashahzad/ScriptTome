@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { SignInButton, Show, UserButton, useUser } from "@clerk/nextjs";
 import { Button } from "@/components/ui/button";
-import { Sign } from "crypto";
+// import { Sign } from "crypto";
 
 const navItems = [
     { label: "Library", href: "/" },
@@ -43,8 +43,8 @@ const Navbar = () => {
                     </Show>
                     <Show when="signed-in">
                         <div className="nav-user-link">
-                          <UserButton />  
-                          {user?. firstName && (
+                          <UserButton />
+                          {user?.firstName && (
                             <Link href="/subscriptions" className="nav-user-name">
                                 {user.firstName}
                             </Link>

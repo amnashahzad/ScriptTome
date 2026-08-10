@@ -20,14 +20,15 @@ const HeroSection = () => {
                         </Link>
                     </div>
 
-                    {/* Center Part - Desktop */}
-                    <div className="library-hero-illustration-desktop">
+                    {/* Center Part */}
+                    <div className="flex items-center justify-center flex-1 max-w-[400px] mt-2 lg:mt-0">
                         <Image
                             src="/assets/hero-illustration.png"
                             alt="Vintage books and a globe"
                             width={400}
                             height={400}
-                            className="object-contain"
+                            sizes="(min-width: 1024px) 400px, 300px"
+                            className="object-contain w-[300px] lg:w-[400px] h-auto"
                         />
                     </div>
 
